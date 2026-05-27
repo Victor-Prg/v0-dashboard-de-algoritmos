@@ -30,6 +30,9 @@ export function SortingVisualizer({
     )
   }
 
+  // Calcula o maior valor do array atual para normalizar as alturas das barras
+  const calculatedMaxValue = Math.max(...currentArray, 1)
+
   const getBarColor = (index: number) => {
     if (swapping.includes(index)) return "bg-amber-500"
     if (comparing.includes(index)) return "bg-cyan-500"
@@ -67,41 +70,52 @@ export function SortingVisualizer({
       </div>
 
       {/* Visualização em barras */}
-      <div className="flex h-48 items-end gap-0.5 rounded-lg border border-border bg-card/30 p-3">
-        {currentArray.map((value, index) => {
-          const height = maxValue > 0 ? (value / maxValue) * 100 : 0
-          const pokemon = data[index]
-          const isHighlighted = comparing.includes(index) || swapping.includes(index)
+      <div className="rounded-lg border border-border bg-card/30 p-3">
+        <div className="flex h-40 items-end gap-0.5">
+          {currentArray.map((value, index) => {
+            const heightPercent = (value / calculatedMaxValue) * 100
+            const pokemon = data[index]
+            const isHighlighted = comparing.includes(index) || swapping.includes(index)
 
-          return (
-            <div
-              key={index}
-              className="group relative flex flex-1 flex-col items-center justify-end"
-            >
-              {/* Tooltip */}
-              {pokemon && isHighlighted && (
-                <div className="absolute -top-16 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded bg-popover px-2 py-1 text-xs shadow-lg">
-                  <p className="font-medium capitalize">{pokemon.name}</p>
-                  <p className="text-muted-foreground">Valor: {value}</p>
-                </div>
-              )}
-
-              {/* Barra */}
+            return (
               <div
-                className={cn(
-                  "w-full min-w-1 rounded-t transition-all duration-150",
-                  getBarColor(index)
-                )}
-                style={{ height: `${Math.max(height, 2)}%` }}
-              />
+                key={index}
+                className="group relative flex flex-1 flex-col items-center"
+                style={{ height: "100%" }}
+              >
+                {/* Container para barra com alinhamento no fundo */}
+                <div className="flex h-full w-full flex-col justify-end">
+                  {/* Tooltip */}
+                  {pokemon && isHighlighted && (
+                    <div className="absolute -top-12 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded bg-popover px-2 py-1 text-xs shadow-lg">
+                      <p className="font-medium capitalize">{pokemon.name}</p>
+                      <p className="text-muted-foreground">Valor: {value}</p>
+                    </div>
+                  )}
 
-              {/* Índice (apenas para poucos elementos) */}
-              {data.length <= 20 && (
-                <span className="mt-1 text-[10px] text-muted-foreground">{index}</span>
-              )}
-            </div>
-          )
-        })}
+                  {/* Barra */}
+                  <div
+                    className={cn(
+                      "w-full min-w-1 rounded-t transition-all duration-150",
+                      getBarColor(index)
+                    )}
+                    style={{ height: `${heightPercent}%`, minHeight: "4px" }}
+                  />
+                </div>
+              </div>
+            )
+          })}
+        </div>
+        {/* Índices */}
+        {data.length <= 20 && (
+          <div className="mt-1 flex gap-0.5">
+            {currentArray.map((_, index) => (
+              <div key={index} className="flex flex-1 justify-center">
+                <span className="text-[10px] text-muted-foreground">{index}</span>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Cards de Pokémon (apenas para poucos elementos) */}

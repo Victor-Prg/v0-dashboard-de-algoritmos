@@ -120,7 +120,7 @@ export function SortingVisualizer({
 
       {/* Cards de Pokémon (apenas para amostra <= 12 para layout slim) */}
       {data.length <= 12 && (
-        <div className="flex gap-1 overflow-x-auto pb-2">
+        <div className="flex gap-2 overflow-x-auto pb-2">
           {currentArray.map((value, index) => {
             const originalIndex = data.findIndex((p) => p.sortValue === value)
             const pokemon = originalIndex !== -1 ? data[originalIndex] : data[index]
@@ -129,7 +129,7 @@ export function SortingVisualizer({
               <div
                 key={index}
                 className={cn(
-                  "flex min-w-12 flex-col items-center rounded border p-1 text-xs transition-all",
+                  "flex min-w-16 flex-col items-center rounded-lg border-2 p-2 transition-all",
                   swapping.includes(index)
                     ? "border-amber-500 bg-amber-500/10"
                     : comparing.includes(index)
@@ -143,11 +143,13 @@ export function SortingVisualizer({
                   <img
                     src={pokemon.sprite}
                     alt={pokemon.name}
-                    className="h-8 w-8 pixelated"
+                    className="h-12 w-12"
+                    style={{ imageRendering: "pixelated" }}
                     crossOrigin="anonymous"
                   />
                 )}
-                <span className="truncate text-[10px] font-medium text-foreground">{value}</span>
+                <span className="mt-1 truncate text-xs font-medium text-foreground">{value}</span>
+                <span className="truncate text-[10px] capitalize text-muted-foreground">{pokemon?.name}</span>
               </div>
             )
           })}

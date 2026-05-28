@@ -85,6 +85,8 @@ export function SortingDashboard() {
   }, [])
 
   const handleLoadData = () => {
+    // Limpa o estado do visualizador antes de carregar novos dados
+    reset()
     fetchPokemon(selectedSampleSize, selectedSortField)
   }
 

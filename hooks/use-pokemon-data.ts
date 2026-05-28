@@ -30,6 +30,9 @@ export function usePokemonData(): UsePokemonDataReturn {
   const [count, setCount] = useState(10)
 
   const fetchPokemon = useCallback(async (pokemonCount: number, field: SortField) => {
+    // Limpa os dados anteriores imediatamente
+    setPokemonData([])
+    setOriginalData([])
     setIsLoading(true)
     setError(null)
     setCount(pokemonCount)

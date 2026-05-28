@@ -107,7 +107,7 @@ export function SortingVisualizer({
           })}
         </div>
         {/* Índices */}
-        {data.length <= 20 && (
+        {data.length <= 12 && (
           <div className="mt-1 flex gap-0.5">
             {currentArray.map((_, index) => (
               <div key={index} className="flex flex-1 justify-center">
@@ -118,8 +118,8 @@ export function SortingVisualizer({
         )}
       </div>
 
-      {/* Cards de Pokémon (apenas para poucos elementos) */}
-      {data.length <= 20 && (
+      {/* Cards de Pokémon (apenas para amostra <= 12 para layout slim) */}
+      {data.length <= 12 && (
         <div className="flex gap-1 overflow-x-auto pb-2">
           {currentArray.map((value, index) => {
             const originalIndex = data.findIndex((p) => p.sortValue === value)

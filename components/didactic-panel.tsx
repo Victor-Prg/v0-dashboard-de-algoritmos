@@ -31,6 +31,31 @@ export function DidacticPanel({
   elapsedTime,
 }: DidacticPanelProps) {
   const info = algorithmsInfo[algorithm]
+  const n = currentArray.length
+
+  // Função para calcular o valor aproximado da complexidade baseado em N
+  const calculateComplexityValue = (complexity: string) => {
+    if (!n) return 0
+    const clean = complexity.replace(/O\(|\)/g, "")
+    if (clean === "1") return 1
+    if (clean === "n") return n
+    if (clean === "n²") return n * n
+    if (clean === "n log n") return Math.round(n * Math.log2(n))
+    if (clean === "log n") return Math.round(Math.log2(n))
+    return 0
+  }
+
+  const bestVal = calculateComplexityValue(info.timeComplexity.best)
+  const avgVal = calculateComplexityValue(info.timeComplexity.average)
+  const worstVal = calculateComplexityValue(info.timeComplexity.worst)
+
+  // Determina qual caso está mais próximo do progresso atual
+  const getProgressColor = (theoretical: number) => {
+    if (comparisons === 0) return ""
+    const ratio = comparisons / theoretical
+    if (ratio > 0.8 && ratio < 1.2) return "bg-primary/10"
+    return ""
+  }
 
   return (
     <ScrollArea className="h-full">
@@ -74,8 +99,9 @@ export function DidacticPanel({
 
         {/* Estrutura de dados atual */}
         <div>
-          <h4 className="mb-2 text-xs font-medium text-muted-foreground uppercase tracking-wide">
+          <h4 className="mb-2 text-xs font-medium text-muted-foreground uppercase tracking-wide flex items-center justify-between">
             Array Atual
+            <Badge variant="secondary" className="text-[9px] h-4">n = {n}</Badge>
           </h4>
           <div className="flex flex-wrap gap-1">
             {currentArray.slice(0, 30).map((value, index) => (
@@ -173,21 +199,30 @@ export function DidacticPanel({
             Complexidade
           </h4>
           <div className="space-y-1.5 text-xs">
-            <div className="flex justify-between">
+            <div className={cn("flex justify-between items-center p-1 rounded transition-colors", getProgressColor(bestVal))}>
               <span className="text-muted-foreground">Melhor caso:</span>
-              <span className="font-mono text-emerald-500">{info.timeComplexity.best}</span>
+              <div className="flex items-center gap-2">
+                <span className="text-[10px] text-muted-foreground/50 font-mono">~{bestVal} ops</span>
+                <span className="font-mono text-emerald-500 font-bold">{info.timeComplexity.best}</span>
+              </div>
             </div>
-            <div className="flex justify-between">
+            <div className={cn("flex justify-between items-center p-1 rounded transition-colors", getProgressColor(avgVal))}>
               <span className="text-muted-foreground">Caso médio:</span>
-              <span className="font-mono text-amber-500">{info.timeComplexity.average}</span>
+              <div className="flex items-center gap-2">
+                <span className="text-[10px] text-muted-foreground/50 font-mono">~{avgVal} ops</span>
+                <span className="font-mono text-amber-500 font-bold">{info.timeComplexity.average}</span>
+              </div>
             </div>
-            <div className="flex justify-between">
+            <div className={cn("flex justify-between items-center p-1 rounded transition-colors", getProgressColor(worstVal))}>
               <span className="text-muted-foreground">Pior caso:</span>
-              <span className="font-mono text-destructive">{info.timeComplexity.worst}</span>
+              <div className="flex items-center gap-2">
+                <span className="text-[10px] text-muted-foreground/50 font-mono">~{worstVal} ops</span>
+                <span className="font-mono text-destructive font-bold">{info.timeComplexity.worst}</span>
+              </div>
             </div>
-            <div className="flex justify-between">
+            <div className="flex justify-between items-center p-1">
               <span className="text-muted-foreground">Espaço:</span>
-              <span className="font-mono text-cyan-500">{info.spaceComplexity}</span>
+              <span className="font-mono text-cyan-500 font-bold">{info.spaceComplexity}</span>
             </div>
           </div>
         </div>
@@ -199,7 +234,9 @@ export function DidacticPanel({
           <h4 className="mb-2 text-xs font-medium text-muted-foreground uppercase tracking-wide">
             Como Funciona
           </h4>
-          <p className="text-xs text-muted-foreground leading-relaxed">{info.explanation}</p>
+          <p className="text-xs text-muted-foreground leading-relaxed">
+            {info.explanation}
+          </p>
         </div>
       </div>
     </ScrollArea>

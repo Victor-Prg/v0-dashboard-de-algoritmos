@@ -104,7 +104,7 @@ export function SortingDashboard() {
     <div className="min-h-screen bg-background">
       {/* Header */}
       <header className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="container flex h-12 items-center justify-between px-4">
+        <div className="flex h-12 items-center justify-between px-6">
           <div className="flex items-center gap-3">
             <h1 className="text-sm font-semibold tracking-tight">
               Dashboard de Algoritmos de Ordenação
@@ -127,8 +127,8 @@ export function SortingDashboard() {
         </div>
       </header>
 
-      <main className="container px-4 py-4">
-        <div className="grid gap-4 lg:grid-cols-[1fr_280px]">
+      <main className="w-full px-6 py-6">
+        <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
           {/* Coluna principal */}
           <div className="space-y-4">
             {/* Configurações */}
@@ -251,7 +251,7 @@ export function SortingDashboard() {
 
             {/* Tabs: Visualização e Comparação */}
             <Tabs defaultValue="visualization" className="space-y-4">
-              <TabsList className="grid w-full max-w-md grid-cols-2">
+              <TabsList className="grid w-full max-w-lg grid-cols-2">
                 <TabsTrigger value="visualization" className="text-xs">
                   Visualização
                 </TabsTrigger>

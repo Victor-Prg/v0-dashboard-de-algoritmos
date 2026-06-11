@@ -25,6 +25,16 @@ export type SortField = "id" | "weight" | "height" | "baseExperience"
 
 export type AlgorithmName = "bubble" | "selection" | "insertion" | "merge" | "quick" | "heap"
 
+export type SearchAlgorithmName = "linear" | "binary"
+
+export type SearchMode = "exact-value" | "exact-name" | "partial-name"
+
+export interface SearchComparisonResult {
+  sampleSize: number
+  linearComparisons: number
+  binaryComparisons: number
+}
+
 export interface SortingState {
   isRunning: boolean
   isPaused: boolean

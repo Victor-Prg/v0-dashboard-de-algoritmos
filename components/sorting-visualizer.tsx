@@ -1,7 +1,10 @@
 "use client"
 
 import { cn } from "@/lib/utils"
+import { ui } from "@/lib/dashboard-ui"
+import { getVisualizerDensity, densityStyles } from "@/lib/visualizer-density"
 import type { PokemonData } from "@/lib/types"
+import { PokemonBarFooter } from "@/components/pokemon-bar-footer"
 
 interface SortingVisualizerProps {
   data: PokemonData[]
@@ -18,11 +21,10 @@ export function SortingVisualizer({
   comparing,
   swapping,
   sorted,
-  maxValue,
 }: SortingVisualizerProps) {
   if (data.length === 0 || currentArray.length === 0) {
     return (
-      <div className="flex h-64 items-center justify-center rounded-lg border border-border bg-card/50">
+      <div className={ui.emptyState}>
         <p className="text-sm text-muted-foreground">
           Carregue os dados e selecione um algoritmo para começar
         </p>
@@ -30,52 +32,42 @@ export function SortingVisualizer({
     )
   }
 
-  // Calcula o maior valor do array atual para normalizar as alturas das barras
   const calculatedMaxValue = Math.max(...currentArray, 1)
+  const density = getVisualizerDensity(data.length)
+  const colMin = densityStyles[density].column
 
   const getBarColor = (index: number) => {
     if (swapping.includes(index)) return "bg-amber-500"
     if (comparing.includes(index)) return "bg-cyan-500"
     if (sorted.includes(index)) return "bg-emerald-500"
-    return "bg-primary/60"
+    return "bg-primary/50"
   }
 
-  const getBarLabel = (index: number) => {
-    if (swapping.includes(index)) return "Trocando"
-    if (comparing.includes(index)) return "Comparando"
-    if (sorted.includes(index)) return "Ordenado"
-    return ""
+  const getHighlightClass = (index: number) => {
+    if (swapping.includes(index)) return "border-amber-500/60 bg-amber-500/5"
+    if (comparing.includes(index)) return "border-cyan-500/60 bg-cyan-500/5"
+    if (sorted.includes(index)) return "border-emerald-500/60 bg-emerald-500/5"
+    return undefined
   }
 
   return (
-    <div className="space-y-3">
-      {/* Legenda */}
-      <div className="flex flex-wrap gap-4 text-xs">
-        <div className="flex items-center gap-1.5">
-          <div className="h-3 w-3 rounded bg-primary/60" />
-          <span className="text-muted-foreground">Normal</span>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <div className="h-3 w-3 rounded bg-cyan-500" />
-          <span className="text-muted-foreground">Comparando</span>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <div className="h-3 w-3 rounded bg-amber-500" />
-          <span className="text-muted-foreground">Trocando</span>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <div className="h-3 w-3 rounded bg-emerald-500" />
-          <span className="text-muted-foreground">Ordenado</span>
-        </div>
+    <div className="space-y-6">
+      <div className={ui.legend}>
+        <LegendItem color="bg-primary/50" label="Normal" />
+        <LegendItem color="bg-cyan-500" label="Comparando" />
+        <LegendItem color="bg-amber-500" label="Trocando" />
+        <LegendItem color="bg-emerald-500" label="Ordenado" />
       </div>
 
-      {/* Visualização em barras e cards */}
-      <div className="rounded-lg border border-border bg-card/30 p-4 overflow-x-auto">
-        <div className="flex h-auto items-end gap-1 min-w-max lg:min-w-0">
+      <div className={ui.visualizerContainer}>
+        <div
+          className={cn(
+            "flex items-end gap-2 min-w-max lg:min-w-0",
+            density === "minimal" ? "gap-1" : "gap-2 lg:gap-3"
+          )}
+        >
           {currentArray.map((value, index) => {
             const heightPercent = (value / calculatedMaxValue) * 100
-            
-            // Busca o Pokémon correto baseado no valor para manter a associação visual
             const originalIndex = data.findIndex((p) => p.sortValue === value)
             const pokemon = originalIndex !== -1 ? data[originalIndex] : data[index]
             const isHighlighted = comparing.includes(index) || swapping.includes(index)
@@ -83,63 +75,54 @@ export function SortingVisualizer({
             return (
               <div
                 key={index}
-                className="flex flex-1 flex-col items-center gap-3"
+                className={cn("flex flex-1 flex-col items-center", colMin)}
               >
-                {/* Área da Barra */}
-                <div className="relative flex h-64 w-full flex-col justify-end group">
-                  {/* Tooltip */}
+                <div className="relative flex h-56 w-full flex-col justify-end group mb-4">
                   {pokemon && isHighlighted && (
-                    <div className="absolute -top-12 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded bg-popover px-2 py-1 text-xs shadow-lg">
+                    <div className="absolute -top-14 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-lg border border-border bg-popover px-3 py-1.5 text-xs shadow-xl">
                       <p className="font-medium capitalize">{pokemon.name}</p>
-                      <p className="text-muted-foreground">Valor: {value}</p>
+                      <p className="text-muted-foreground">
+                        ID #{pokemon.id} · Valor: {value}
+                      </p>
                     </div>
                   )}
 
-                  {/* Barra */}
                   <div
                     className={cn(
-                      "w-full min-w-1 rounded-t transition-all duration-150",
+                      "w-full min-w-1 rounded-t-sm transition-all duration-200",
                       getBarColor(index)
                     )}
                     style={{ height: `${heightPercent}%`, minHeight: "4px" }}
                   />
                 </div>
 
-                {/* Índice */}
-                <span className="text-[10px] text-muted-foreground">{index}</span>
+                <span className="mb-2 text-[10px] font-mono text-muted-foreground/80">
+                  {index}
+                </span>
 
-                {/* Card de Pokémon (apenas para amostra <= 12) */}
-                {data.length <= 12 && (
-                  <div
-                    className={cn(
-                      "flex w-full min-w-16 flex-col items-center rounded-lg border-2 p-2 transition-all",
-                      swapping.includes(index)
-                        ? "border-amber-500 bg-amber-500/10"
-                        : comparing.includes(index)
-                          ? "border-cyan-500 bg-cyan-500/10"
-                          : sorted.includes(index)
-                            ? "border-emerald-500 bg-emerald-500/10"
-                            : "border-border bg-card/50"
-                    )}
-                  >
-                    {pokemon?.sprite && (
-                      <img
-                        src={pokemon.sprite}
-                        alt={pokemon.name}
-                        className="h-10 w-10"
-                        style={{ imageRendering: "pixelated" }}
-                        crossOrigin="anonymous"
-                      />
-                    )}
-                    <span className="mt-1 truncate text-xs font-medium text-foreground">{value}</span>
-                    <span className="truncate text-[10px] capitalize text-muted-foreground">{pokemon?.name}</span>
-                  </div>
+                {pokemon && (
+                  <PokemonBarFooter
+                    pokemon={pokemon}
+                    sortValue={value}
+                    count={data.length}
+                    density={density}
+                    highlightClass={getHighlightClass(index)}
+                  />
                 )}
               </div>
             )
           })}
         </div>
       </div>
+    </div>
+  )
+}
+
+function LegendItem({ color, label }: { color: string; label: string }) {
+  return (
+    <div className="flex items-center gap-2">
+      <div className={cn("h-2.5 w-2.5 rounded-sm", color)} />
+      <span>{label}</span>
     </div>
   )
 }

@@ -1,11 +1,13 @@
 "use client"
 
 import { cn } from "@/lib/utils"
+import { ui } from "@/lib/dashboard-ui"
 import { algorithmsInfo, type SortingStep } from "@/lib/sorting-algorithms"
 import type { AlgorithmName } from "@/lib/types"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
+import { DidacticMetrics } from "@/components/didactic-metrics"
 
 interface DidacticPanelProps {
   algorithm: AlgorithmName
@@ -33,7 +35,6 @@ export function DidacticPanel({
   const info = algorithmsInfo[algorithm]
   const n = currentArray.length
 
-  // Função para calcular o valor aproximado da complexidade baseado em N
   const calculateComplexityValue = (complexity: string) => {
     if (!n) return 0
     const clean = complexity.replace(/O\(|\)/g, "")
@@ -49,7 +50,6 @@ export function DidacticPanel({
   const avgVal = calculateComplexityValue(info.timeComplexity.average)
   const worstVal = calculateComplexityValue(info.timeComplexity.worst)
 
-  // Determina qual caso está mais próximo do progresso atual
   const getProgressColor = (theoretical: number) => {
     if (comparisons === 0) return ""
     const ratio = comparisons / theoretical
@@ -59,86 +59,71 @@ export function DidacticPanel({
 
   return (
     <ScrollArea className="h-full">
-      <div className="space-y-4 p-1">
-        {/* Métricas em tempo real */}
-        <div>
-          <h4 className="mb-2 text-xs font-medium text-muted-foreground uppercase tracking-wide">
-            Métricas
-          </h4>
-          <div className="grid grid-cols-3 gap-2">
-            <div className="rounded-md border border-border bg-card/50 px-2 py-1.5 text-center">
-              <p className="text-lg font-semibold text-foreground">{comparisons}</p>
-              <p className="text-[10px] text-muted-foreground">Comparações</p>
-            </div>
-            <div className="rounded-md border border-border bg-card/50 px-2 py-1.5 text-center">
-              <p className="text-lg font-semibold text-foreground">{swaps}</p>
-              <p className="text-[10px] text-muted-foreground">Trocas</p>
-            </div>
-            <div className="rounded-md border border-border bg-card/50 px-2 py-1.5 text-center">
-              <p className="text-lg font-semibold text-foreground">
-                {(elapsedTime / 1000).toFixed(1)}s
-              </p>
-              <p className="text-[10px] text-muted-foreground">Tempo</p>
-            </div>
+      <div className="space-y-6 pr-1">
+        <section>
+          <h4 className={ui.label}>Métricas</h4>
+          <DidacticMetrics
+            items={[
+              { label: "Comparações", value: comparisons, accent: comparisons > 0 },
+              { label: "Trocas", value: swaps, accent: swaps > 0 },
+              { label: "Tempo", value: `${(elapsedTime / 1000).toFixed(1)}s` },
+            ]}
+          />
+        </section>
+
+        <Separator className={ui.separator} />
+
+        <section>
+          <h4 className={ui.label}>Passo Atual</h4>
+          <div className={ui.stepBox}>
+            <p className="text-sm leading-relaxed text-foreground">
+              {currentDescription || "Aguardando..."}
+            </p>
           </div>
-        </div>
+        </section>
 
-        <Separator />
+        <Separator className={ui.separator} />
 
-        {/* Narração do passo atual */}
-        <div>
-          <h4 className="mb-2 text-xs font-medium text-muted-foreground uppercase tracking-wide">
-            Passo Atual
-          </h4>
-          <div className="rounded-md border border-cyan-500/30 bg-cyan-500/5 p-2">
-            <p className="text-sm text-foreground">{currentDescription || "Aguardando..."}</p>
+        <section>
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <h4 className={cn(ui.label, "mb-0")}>Array Atual</h4>
+            <Badge variant="secondary" className="shrink-0 text-[9px] h-5">
+              n = {n}
+            </Badge>
           </div>
-        </div>
-
-        <Separator />
-
-        {/* Estrutura de dados atual */}
-        <div>
-          <h4 className="mb-2 text-xs font-medium text-muted-foreground uppercase tracking-wide flex items-center justify-between">
-            Array Atual
-            <Badge variant="secondary" className="text-[9px] h-4">n = {n}</Badge>
-          </h4>
-          <div className="flex flex-wrap gap-1">
+          <div className="flex flex-wrap gap-1.5">
             {currentArray.slice(0, 30).map((value, index) => (
               <Badge
                 key={index}
                 variant="outline"
-                className="font-mono text-[10px] px-1.5 py-0"
+                className="font-mono text-[10px] px-2 py-0.5"
               >
                 {value}
               </Badge>
             ))}
             {currentArray.length > 30 && (
-              <Badge variant="secondary" className="text-[10px] px-1.5 py-0">
+              <Badge variant="secondary" className="text-[10px] px-2 py-0.5">
                 +{currentArray.length - 30}
               </Badge>
             )}
           </div>
-        </div>
+        </section>
 
-        {/* Arrays auxiliares (Merge Sort) */}
         {auxiliaryArrays.length > 0 && (
           <>
-            <Separator />
-            <div>
-              <h4 className="mb-2 text-xs font-medium text-muted-foreground uppercase tracking-wide">
-                Arrays Auxiliares
-              </h4>
-              <div className="space-y-2">
+            <Separator className={ui.separator} />
+            <section>
+              <h4 className={ui.label}>Arrays Auxiliares</h4>
+              <div className="space-y-3">
                 {auxiliaryArrays.map((aux, i) => (
                   <div key={i}>
-                    <p className="text-[10px] text-muted-foreground mb-1">{aux.name}:</p>
-                    <div className="flex flex-wrap gap-1">
+                    <p className="mb-2 text-[10px] text-muted-foreground">{aux.name}:</p>
+                    <div className="flex flex-wrap gap-1.5">
                       {aux.data.map((value, index) => (
                         <Badge
                           key={index}
                           variant="secondary"
-                          className="font-mono text-[10px] px-1.5 py-0"
+                          className="font-mono text-[10px] px-2 py-0.5"
                         >
                           {value}
                         </Badge>
@@ -147,107 +132,123 @@ export function DidacticPanel({
                   </div>
                 ))}
               </div>
-            </div>
+            </section>
           </>
         )}
 
-        {/* Árvore do Heap */}
         {heapTree && heapTree.length > 0 && (
           <>
-            <Separator />
-            <div>
-              <h4 className="mb-2 text-xs font-medium text-muted-foreground uppercase tracking-wide">
-                Heap Binário
-              </h4>
-              <div className="overflow-x-auto">
+            <Separator className={ui.separator} />
+            <section>
+              <h4 className={ui.label}>Heap Binário</h4>
+              <div className="overflow-x-auto rounded-lg border border-border bg-muted/30 p-3">
                 <HeapTreeVisualization heapTree={heapTree} />
               </div>
-            </div>
+            </section>
           </>
         )}
 
-        <Separator />
+        <Separator className={ui.separator} />
 
-        {/* Pseudocódigo */}
-        <div>
-          <h4 className="mb-2 text-xs font-medium text-muted-foreground uppercase tracking-wide">
-            Pseudocódigo
-          </h4>
-          <div className="rounded-md border border-border bg-muted/30 p-2 font-mono text-[11px]">
+        <section>
+          <h4 className={ui.label}>Pseudocódigo</h4>
+          <div className={ui.pseudocode}>
             {info.pseudocode.map((line, index) => (
               <div
                 key={index}
                 className={cn(
-                  "py-0.5 px-1 rounded transition-colors",
-                  index === currentLine
-                    ? "bg-primary/20 text-primary"
-                    : "text-muted-foreground"
+                  "rounded px-2 py-1 transition-colors duration-200",
+                  index === currentLine ? ui.pseudocodeLineActive : ui.pseudocodeLine
                 )}
               >
-                <span className="mr-2 text-muted-foreground/50">{index + 1}</span>
+                <span className="mr-2 select-none text-muted-foreground/60">{index + 1}</span>
                 {line}
               </div>
             ))}
           </div>
-        </div>
+        </section>
 
-        <Separator />
+        <Separator className={ui.separator} />
 
-        {/* Complexidade */}
-        <div>
-          <h4 className="mb-2 text-xs font-medium text-muted-foreground uppercase tracking-wide">
-            Complexidade
-          </h4>
-          <div className="space-y-1.5 text-xs">
-            <div className={cn("flex justify-between items-center p-1 rounded transition-colors", getProgressColor(bestVal))}>
-              <span className="text-muted-foreground">Melhor caso:</span>
-              <div className="flex items-center gap-2">
-                <span className="text-[10px] text-muted-foreground/50 font-mono">~{bestVal} ops</span>
-                <span className="font-mono text-emerald-500 font-bold">{info.timeComplexity.best}</span>
-              </div>
-            </div>
-            <div className={cn("flex justify-between items-center p-1 rounded transition-colors", getProgressColor(avgVal))}>
-              <span className="text-muted-foreground">Caso médio:</span>
-              <div className="flex items-center gap-2">
-                <span className="text-[10px] text-muted-foreground/50 font-mono">~{avgVal} ops</span>
-                <span className="font-mono text-amber-500 font-bold">{info.timeComplexity.average}</span>
-              </div>
-            </div>
-            <div className={cn("flex justify-between items-center p-1 rounded transition-colors", getProgressColor(worstVal))}>
-              <span className="text-muted-foreground">Pior caso:</span>
-              <div className="flex items-center gap-2">
-                <span className="text-[10px] text-muted-foreground/50 font-mono">~{worstVal} ops</span>
-                <span className="font-mono text-destructive font-bold">{info.timeComplexity.worst}</span>
-              </div>
-            </div>
-            <div className="flex justify-between items-center p-1">
+        <section>
+          <h4 className={ui.label}>Complexidade</h4>
+          <div className="space-y-2 text-xs">
+            <ComplexityRow
+              label="Melhor caso"
+              ops={bestVal}
+              value={info.timeComplexity.best}
+              color="text-emerald-600 dark:text-emerald-500"
+              highlight={getProgressColor(bestVal)}
+            />
+            <ComplexityRow
+              label="Caso médio"
+              ops={avgVal}
+              value={info.timeComplexity.average}
+              color="text-amber-600 dark:text-amber-500"
+              highlight={getProgressColor(avgVal)}
+            />
+            <ComplexityRow
+              label="Pior caso"
+              ops={worstVal}
+              value={info.timeComplexity.worst}
+              color="text-destructive"
+              highlight={getProgressColor(worstVal)}
+            />
+            <div className="flex items-center justify-between rounded-lg px-2 py-1.5">
               <span className="text-muted-foreground">Espaço:</span>
-              <span className="font-mono text-cyan-500 font-bold">{info.spaceComplexity}</span>
+              <span className="font-mono font-semibold text-cyan-600 dark:text-cyan-500">
+                {info.spaceComplexity}
+              </span>
             </div>
           </div>
-        </div>
+        </section>
 
-        <Separator />
+        <Separator className={ui.separator} />
 
-        {/* Explicação */}
-        <div>
-          <h4 className="mb-2 text-xs font-medium text-muted-foreground uppercase tracking-wide">
-            Como Funciona
-          </h4>
-          <p className="text-xs text-muted-foreground leading-relaxed">
-            {info.explanation}
-          </p>
-        </div>
+        <section>
+          <h4 className={ui.label}>Como Funciona</h4>
+          <p className="text-xs leading-relaxed text-muted-foreground">{info.explanation}</p>
+        </section>
       </div>
     </ScrollArea>
+  )
+}
+
+function ComplexityRow({
+  label,
+  ops,
+  value,
+  color,
+  highlight,
+}: {
+  label: string
+  ops: number
+  value: string
+  color: string
+  highlight: string
+}) {
+  return (
+    <div
+      className={cn(
+        "flex items-center justify-between rounded-lg px-2 py-1.5 transition-colors",
+        highlight
+      )}
+    >
+      <span className="text-muted-foreground">{label}:</span>
+      <div className="flex items-center gap-2">
+        {ops > 0 && (
+          <span className="text-[10px] font-mono text-muted-foreground/60">~{ops} ops</span>
+        )}
+        <span className={cn("font-mono font-semibold", color)}>{value}</span>
+      </div>
+    </div>
   )
 }
 
 function HeapTreeVisualization({ heapTree }: { heapTree: SortingStep["heapTree"] }) {
   if (!heapTree || heapTree.length === 0) return null
 
-  // Calcular níveis da árvore
-  const levels: typeof heapTree[] = []
+  const levels: NonNullable<typeof heapTree>[] = []
   let levelStart = 0
   let levelSize = 1
 
@@ -258,17 +259,17 @@ function HeapTreeVisualization({ heapTree }: { heapTree: SortingStep["heapTree"]
   }
 
   return (
-    <div className="flex flex-col items-center gap-1 min-w-fit">
+    <div className="flex min-w-fit flex-col items-center gap-2">
       {levels.map((level, levelIndex) => (
         <div
           key={levelIndex}
-          className="flex justify-center gap-1"
-          style={{ gap: `${Math.pow(2, levels.length - levelIndex - 1) * 4}px` }}
+          className="flex justify-center"
+          style={{ gap: `${Math.pow(2, levels.length - levelIndex - 1) * 6}px` }}
         >
           {level.map((node) => (
             <div
               key={node.index}
-              className="flex h-6 w-6 items-center justify-center rounded-full border border-border bg-card text-[10px] font-mono"
+              className="flex h-7 w-7 items-center justify-center rounded-full border border-border bg-background text-[10px] font-mono text-foreground"
             >
               {node.value}
             </div>

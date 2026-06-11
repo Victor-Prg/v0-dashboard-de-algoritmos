@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useCallback, useRef, useEffect } from "react"
+import { useState, useCallback, useRef, useEffect, useMemo } from "react"
 import { runAlgorithm, type SortingResult, type SortingStep } from "@/lib/sorting-algorithms"
 import type { AlgorithmName, PokemonData } from "@/lib/types"
 
@@ -11,11 +11,14 @@ interface UseSortingVisualizerReturn {
   isPaused: boolean
   comparisons: number
   swaps: number
+  liveComparisons: number
+  liveSwaps: number
   elapsedTime: number
   play: () => void
   pause: () => void
   step: () => void
   reset: () => void
+  stopAndClear: () => void
   setSpeed: (speed: number) => void
   speed: number
   runSort: (algorithm: AlgorithmName, data: PokemonData[]) => void
@@ -127,6 +130,17 @@ export function useSortingVisualizer(): UseSortingVisualizerReturn {
     elapsedRef.current = 0
   }, [clearIntervals])
 
+  const stopAndClear = useCallback(() => {
+    clearIntervals()
+    setSteps([])
+    setSortResult(null)
+    setCurrentStep(0)
+    setIsRunning(false)
+    setIsPaused(false)
+    setElapsedTime(0)
+    elapsedRef.current = 0
+  }, [clearIntervals])
+
   const setSpeed = useCallback(
     (newSpeed: number) => {
       setSpeedState(newSpeed)
@@ -169,6 +183,34 @@ export function useSortingVisualizer(): UseSortingVisualizerReturn {
     heapTree: [],
   }
 
+  const { liveComparisons, liveSwaps } = useMemo(() => {
+    if (!sortResult || steps.length === 0) {
+      return { liveComparisons: 0, liveSwaps: 0 }
+    }
+
+    if (currentStep >= steps.length - 1) {
+      return {
+        liveComparisons: sortResult.comparisons,
+        liveSwaps: sortResult.swaps,
+      }
+    }
+
+    const countEvents = (key: "comparing" | "swapping") => {
+      let seen = 0
+      for (let i = 0; i <= currentStep; i++) {
+        if (steps[i][key].length > 0) seen++
+      }
+      const total = steps.reduce((acc, s) => acc + (s[key].length > 0 ? 1 : 0), 0)
+      const final = key === "comparing" ? sortResult.comparisons : sortResult.swaps
+      return total > 0 ? Math.round((seen / total) * final) : 0
+    }
+
+    return {
+      liveComparisons: countEvents("comparing"),
+      liveSwaps: countEvents("swapping"),
+    }
+  }, [sortResult, steps, currentStep])
+
   return {
     steps,
     currentStep,
@@ -176,11 +218,14 @@ export function useSortingVisualizer(): UseSortingVisualizerReturn {
     isPaused,
     comparisons: sortResult?.comparisons ?? 0,
     swaps: sortResult?.swaps ?? 0,
+    liveComparisons,
+    liveSwaps,
     elapsedTime,
     play,
     pause,
     step,
     reset,
+    stopAndClear,
     setSpeed,
     speed,
     runSort,

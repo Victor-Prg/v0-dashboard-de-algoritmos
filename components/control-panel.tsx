@@ -3,6 +3,8 @@
 import { Button } from "@/components/ui/button"
 import { Slider } from "@/components/ui/slider"
 import { Play, Pause, SkipForward, RotateCcw } from "lucide-react"
+import { cn } from "@/lib/utils"
+import { ui } from "@/lib/dashboard-ui"
 
 interface ControlPanelProps {
   isRunning: boolean
@@ -31,23 +33,21 @@ export function ControlPanel({
   currentStep,
   totalSteps,
 }: ControlPanelProps) {
-  // Inverter a escala: slider baixo = lento (2000ms), slider alto = rápido (10ms)
   const sliderValue = 2010 - speed
   const handleSliderChange = (value: number[]) => {
     onSpeedChange(2010 - value[0])
   }
 
   return (
-    <div className="space-y-4">
-      {/* Botões de controle */}
-      <div className="flex items-center gap-2">
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center gap-3">
         {isRunning && !isPaused ? (
           <Button
             size="sm"
             variant="secondary"
             onClick={onPause}
             disabled={disabled}
-            className="gap-1.5"
+            className={cn(ui.button, "h-9 gap-2")}
           >
             <Pause className="h-3.5 w-3.5" />
             Pausar
@@ -57,7 +57,7 @@ export function ControlPanel({
             size="sm"
             onClick={onPlay}
             disabled={disabled}
-            className="gap-1.5"
+            className={cn(ui.button, "h-9 gap-2")}
           >
             <Play className="h-3.5 w-3.5" />
             {isPaused ? "Continuar" : "Executar"}
@@ -69,7 +69,7 @@ export function ControlPanel({
           variant="outline"
           onClick={onStep}
           disabled={disabled || isRunning}
-          className="gap-1.5"
+          className={cn(ui.button, "h-9 gap-2 border-border hover:bg-muted/50")}
         >
           <SkipForward className="h-3.5 w-3.5" />
           Passo
@@ -80,17 +80,16 @@ export function ControlPanel({
           variant="ghost"
           onClick={onReset}
           disabled={disabled}
-          className="gap-1.5"
+          className={cn(ui.button, "h-9 gap-2 hover:bg-muted/50")}
         >
           <RotateCcw className="h-3.5 w-3.5" />
           Reiniciar
         </Button>
       </div>
 
-      {/* Slider de velocidade */}
-      <div className="space-y-2">
+      <div className="space-y-3">
         <div className="flex items-center justify-between text-xs">
-          <span className="text-muted-foreground">Velocidade</span>
+          <span className={cn(ui.label, "mb-0 normal-case tracking-normal")}>Velocidade</span>
           <span className="font-mono text-muted-foreground">{speed}ms</span>
         </div>
         <Slider
@@ -108,18 +107,17 @@ export function ControlPanel({
         </div>
       </div>
 
-      {/* Progresso */}
       {totalSteps > 0 && (
-        <div className="space-y-1">
+        <div className="space-y-2">
           <div className="flex items-center justify-between text-xs text-muted-foreground">
             <span>Progresso</span>
-            <span>
+            <span className="font-mono">
               {currentStep + 1} / {totalSteps}
             </span>
           </div>
-          <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+          <div className="h-1 w-full overflow-hidden rounded-full bg-muted/60">
             <div
-              className="h-full bg-primary transition-all duration-150"
+              className="h-full bg-primary transition-all duration-200 ease-out"
               style={{ width: `${((currentStep + 1) / totalSteps) * 100}%` }}
             />
           </div>
